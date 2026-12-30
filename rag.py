@@ -2,6 +2,7 @@ import io
 import json
 import os
 import re
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -309,19 +310,14 @@ def ask_question(
     pdf_vectorstore=None,
     history="",
 ):
+    start = time.perf_counter()
 
     context = retrieve_context(
-        question,
-        retriever,
-        pdf_vectorstore,
+        question, retriever, pdf_vectorstore
     )
 
     if not context.strip():
-
-        return (
-            "Maaf, informasi tersebut tidak ditemukan "
-            "dalam dataset atau PDF yang tersedia."
-        )
+        return "Materi tidak ditemukan dalam dataset."
 
     chain = prompt | llm | StrOutputParser()
 
@@ -333,7 +329,12 @@ def ask_question(
         "history": history,
     })
 
-    return response
+    elapsed = time.perf_counter() - start
+
+    return (
+        f"{response}\n\n"
+        f"⏱️ **Waktu respons:** {elapsed:.2f} detik"
+    )
 
 
 def generate_quiz(
